@@ -5,20 +5,27 @@ tabular foundation model that predicts via in-context learning with **zero train
 UFC fight prediction, then testing whether it produces a betting edge against real closing
 lines.
 
-**Two findings, and the second one is the point:**
+**Three findings, and the model is only the first one:**
 
 1. **TabFM beats a tuned, 5-model stacking ensemble** on the same data, out of the box, with no
    hyperparameter search and no calibration step.
-2. **It still loses decisively to the betting market.** A frontier model extracting the maximum
-   signal from public fight statistics is *not sharp enough to beat the closing line* — which
-   is a clean, useful result about the ceiling of public-data sports modeling.
+2. **It still loses decisively to the moneyline market.** A frontier model extracting the maximum
+   signal from public fight statistics is *not sharp enough to beat the closing line* — a clean
+   result about the ceiling of public-data sports modeling.
+3. **The props market — the "softer" one — is closed too.** Method-of-victory props carry a
+   **22.8% vig** (5× the moneyline). The market out-predicts the model there as well, and every
+   historical "edge" turns negative once tested against real prices.
 
-Reproduce the headline numbers in ~2 seconds, no model weights or private data required:
+Reproduce both headline results in a few seconds, no model weights or private data required:
 
 ```bash
 pip install pandas numpy
-python src/reproduce_results.py
+python src/reproduce_results.py   # Result 2: moneyline
+python src/reproduce_props.py     # Result 3: method props
 ```
+
+There's also a **[data-science dashboard](dashboard/index.html)** (`dashboard/index.html`) — a
+self-contained fight-lab console rendering the full dataset, model diagnostics, and this verdict.
 
 ---
 
@@ -89,28 +96,69 @@ vig. That's the winner's-curse signature: a noisier-than-market model's disagree
 exactly where it's most wrong. And closing-line value is an *anti*-signal — the line moved toward
 our bets only ~15% of the time, meaning sharp money was on the other side.
 
+## Result 3 — the props door is closed too
+
+The obvious rebuttal to Result 2: *moneylines are the sharpest MMA market — try the softer props.*
+So TabFM was retrained as a **6-class model** (winner × KO / submission / decision) and tested on
+**472 fights** carrying a full 6-way method market (2023-07 to 2024-12).
+
+The market wins again, and this time the reason is **structural, not just informational**:
+
+| | Value |
+|---|---|
+| Method-market vig (6-way overround) | **22.8%** — vs ~5% on the moneyline |
+| Sharpness — market Brier | **0.7373** |
+| Sharpness — TabFM Brier | 0.7857 |
+| Top-1 method accuracy — market / TabFM | 0.403 / 0.305 |
+| Blend sweep — optimal model weight | **~0%** |
+| Value-bet ROI (edge > 3%) — KO / SUB | **−25% / −47%** |
+
+"Props are softer" is true about *pricing effort* — but the book knows it, so it charges a **5×
+wider margin**. You'd have to out-predict the market by 20+ points of probability mass just to
+break even. One bucket (decision bets) showed +4.4% ROI, but at **t = 0.33** — a few longshots
+landing, not signal.
+
+**The historical "edges," retested on real prices.** The old profitable angles were scored against
+*implied* rates, never real odds. Betting each blindly on the actual 6-way market, 2020–2024:
+
+| Angle | Once claimed | Measured on real odds |
+|---|---|---|
+| Women's decision props | +71% | **−13.0%** |
+| Any submission (all divisions) | (sub specialists +127%) | **−38.4%** |
+| Heavyweight KO | — | **−29.8%** |
+| Any KO / TKO (all divisions) | — | **−27.2%** |
+| Flyweight decision | — | **−11.1%** |
+
+All five negative. The edges were in-sample artifacts.
+
 ## Why this is a useful result, not a failure
 
 Because TabFM needs no tuning, this removes the usual escape hatch ("maybe my model just wasn't
 good enough"). It's a statement about the **data**: everything public UFCStats-derived features
-know is already priced into the closing line, plus information the market has and the features
-don't (injuries, camp reports, sharp order flow). UFC betting markets are among the *softer* major
-markets — if the edge isn't here, it isn't in public moneyline data anywhere.
+know is already priced into both markets, plus information they have and the features don't
+(injuries, camp reports, sharp order flow). MMA markets are among the *softer* major markets — if
+the edge isn't here, across moneylines *and* props, it isn't in public fight data.
 
-The one door this doesn't close: **prop markets** (method-of-victory, round totals), which are
-priced far more loosely than moneylines and were untestable here for lack of prop odds data.
+The only market left genuinely untested is **round totals** (over/under), for which no odds exist
+in the data used here — but on the same prop sheet that holds 22.8%, the prior is not encouraging.
+Caveats: the method odds are single-source and single-snapshot (no line shopping, not certified
+closers), and in-fight *live* betting — plausibly the last real MMA edge — was never in scope.
 
 ## Repo layout
 
 ```
-src/reproduce_results.py   self-contained — reprints every number from the committed CSV
+src/reproduce_results.py   self-contained — moneyline verdict from committed CSV
+src/reproduce_props.py     self-contained — method-props verdict from committed CSV
 src/tabfm_benchmark.py     Result 1: load TabFM from safetensors, benchmark vs stacking
-src/roi_backtest.py        Result 2: join predictions to odds, test for edge
-data/tabfm_test_predictions.csv   554 held-out predictions (model output)
+src/roi_backtest.py        Result 2: join predictions to moneyline odds, test for edge
+src/tabfm_method_props.py  Result 3: 6-class method model vs the 6-way method market
+data/tabfm_test_predictions.csv   554 held-out moneyline predictions (model output)
 data/tabfm_roi_matched.csv        332 fights joined to consensus/Pinnacle odds
+data/tabfm_method_prop_test.csv   472 fights: 6-class preds + de-vigged fair probs + odds
+dashboard/index.html              fight-lab console (self-contained; open in a browser)
 ```
 
-`reproduce_results.py` runs on the committed data. The two upstream scripts require the
+The two `reproduce_*.py` scripts run on the committed data. The three upstream scripts require the
 [TabFM weights](https://huggingface.co/google/tabfm-1.0.0-pytorch) (~6 GB) and your own UFC
 feature matrix + odds table — schemas are documented in each script's header.
 
@@ -125,5 +173,5 @@ feature matrix + odds table — schemas are documented in each script's header.
 ## License & honesty
 
 Code: MIT. The TabFM **weights** are under Google's non-commercial license — this repo does **not**
-redistribute them. Not betting advice; this documents a negative result. Sample sizes are small
-(≤300 bets), so weight the calibration and blend results over raw ROI — though all three agree.
+redistribute them. Not betting advice; this documents a negative result. Sample sizes are modest,
+so weight the calibration, sharpness, and blend results over raw ROI — though every measure agrees.

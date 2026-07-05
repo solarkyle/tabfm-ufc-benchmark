@@ -1,0 +1,534 @@
+<title>BoutMetrics — Fight Lab Console</title>
+<style>
+  :root {
+    --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e;
+    --muted: #898781; --grid: #e1e0d9; --axis: #c3c2b7;
+    --ring: rgba(11,11,11,.10);
+    --s1: #2a78d6; --s1-deep: #1c5cab; --s1-wash: rgba(42,120,214,.10);
+    --s2: #1baf7a; --s3: #eda100;
+    --good: #0ca30c; --good-text: #006300; --warn: #fab219; --crit: #d03b3b;
+    --good-bg: rgba(12,163,12,.09); --warn-bg: rgba(250,178,25,.13); --crit-bg: rgba(208,59,59,.09);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --page: #0d0d0d; --surface: #1a1a19; --ink: #ffffff; --ink-2: #c3c2b7;
+      --muted: #898781; --grid: #2c2c2a; --axis: #383835;
+      --ring: rgba(255,255,255,.10);
+      --s1: #3987e5; --s1-deep: #6da7ec; --s1-wash: rgba(57,135,229,.13);
+      --s2: #199e70; --s3: #c98500;
+      --good-text: #0ca30c;
+      --good-bg: rgba(12,163,12,.14); --warn-bg: rgba(250,178,25,.12); --crit-bg: rgba(208,59,59,.16);
+    }
+  }
+  :root[data-theme="dark"] {
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #ffffff; --ink-2: #c3c2b7;
+    --muted: #898781; --grid: #2c2c2a; --axis: #383835;
+    --ring: rgba(255,255,255,.10);
+    --s1: #3987e5; --s1-deep: #6da7ec; --s1-wash: rgba(57,135,229,.13);
+    --s2: #199e70; --s3: #c98500;
+    --good-text: #0ca30c;
+    --good-bg: rgba(12,163,12,.14); --warn-bg: rgba(250,178,25,.12); --crit-bg: rgba(208,59,59,.16);
+  }
+  :root[data-theme="light"] {
+    --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e;
+    --muted: #898781; --grid: #e1e0d9; --axis: #c3c2b7;
+    --ring: rgba(11,11,11,.10);
+    --s1: #2a78d6; --s1-deep: #1c5cab; --s1-wash: rgba(42,120,214,.10);
+    --s2: #1baf7a; --s3: #eda100;
+    --good-text: #006300;
+    --good-bg: rgba(12,163,12,.09); --warn-bg: rgba(250,178,25,.13); --crit-bg: rgba(208,59,59,.09);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--page); color: var(--ink);
+    font: 15px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 64px; }
+  .mono { font-family: Consolas, "Cascadia Code", ui-monospace, monospace; }
+
+  /* ---------- header ---------- */
+  header { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .mark { width: 38px; height: 38px; flex: none; }
+  .mark polygon { fill: none; stroke: var(--s1); stroke-width: 7; }
+  .mark circle { fill: var(--s1); }
+  .brand h1 { font-size: 21px; font-weight: 700; margin: 0; letter-spacing: .01em; }
+  .brand .sub { font-size: 12px; color: var(--muted); letter-spacing: .14em; text-transform: uppercase; }
+  .head-chips { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    font-size: 12px; padding: 4px 10px; border: 1px solid var(--ring); border-radius: 999px;
+    color: var(--ink-2); background: var(--surface); white-space: nowrap;
+  }
+  .chip b { color: var(--ink); font-weight: 600; }
+
+  /* ---------- verdict strip ---------- */
+  .verdict {
+    margin-top: 22px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 10px;
+  }
+  .v-card {
+    border: 1px solid var(--ring); border-radius: 10px; background: var(--surface);
+    padding: 12px 14px; display: flex; gap: 11px; align-items: flex-start;
+  }
+  .v-dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 6px; flex: none; }
+  .v-card.good  { background: var(--good-bg); } .v-card.good  .v-dot { background: var(--good); }
+  .v-card.crit  { background: var(--crit-bg); } .v-card.crit  .v-dot { background: var(--crit); }
+  .v-card.warn  { background: var(--warn-bg); } .v-card.warn  .v-dot { background: var(--warn); }
+  .v-card h3 { margin: 0 0 2px; font-size: 13.5px; font-weight: 700; }
+  .v-card p { margin: 0; font-size: 12.5px; color: var(--ink-2); }
+
+  /* ---------- stat tiles ---------- */
+  .tiles { margin-top: 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .tile { background: var(--surface); border: 1px solid var(--ring); border-radius: 10px; padding: 13px 15px 11px; }
+  .tile .lbl { font-size: 11.5px; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
+  .tile .val { font-size: 27px; font-weight: 600; line-height: 1.25; margin-top: 2px; }
+  .tile .note { font-size: 12px; color: var(--ink-2); margin-top: 1px; }
+  .tile .note.bad { color: var(--crit); font-weight: 600; }
+  .tile .note.ok  { color: var(--good-text); font-weight: 600; }
+
+  /* ---------- panels & grid ---------- */
+  .grid2 { margin-top: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 880px) { .grid2 { grid-template-columns: 1fr; } }
+  .panel { background: var(--surface); border: 1px solid var(--ring); border-radius: 10px; padding: 16px 18px 12px; position: relative; }
+  .panel h2 { margin: 0; font-size: 14.5px; font-weight: 700; }
+  .panel .desc { font-size: 12.5px; color: var(--ink-2); margin: 2px 0 6px; }
+  .panel svg { width: 100%; height: auto; display: block; }
+  .panel .chartwrap { overflow-x: auto; }
+  .legend { display: flex; gap: 16px; font-size: 12px; color: var(--ink-2); margin: 4px 0 2px; flex-wrap: wrap; }
+  .legend .k { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+  .section-head { margin: 36px 0 8px; display: flex; align-items: baseline; gap: 12px; }
+  .section-head h2 { font-size: 17px; font-weight: 700; margin: 0; white-space: nowrap; }
+  .section-head .tag { font-size: 11.5px; color: var(--crit); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+  .section-head .rule { flex: 1; height: 1px; background: var(--grid); }
+  .lede { font-size: 13px; color: var(--ink-2); max-width: 78ch; margin: 0 0 4px; }
+
+  /* ---------- tables ---------- */
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .09em;
+       font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--grid); }
+  td { padding: 7px 8px; border-bottom: 1px solid var(--grid); }
+  tr:last-child td { border-bottom: none; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .meter { height: 6px; border-radius: 3px; background: var(--s1-wash); position: relative; min-width: 70px; }
+  .meter i { position: absolute; inset: 0 auto 0 0; border-radius: 3px; background: var(--s1); }
+
+  /* ---------- tooltip ---------- */
+  #tip {
+    position: fixed; pointer-events: none; z-index: 10; display: none;
+    background: var(--ink); color: var(--page); font-size: 12.5px; line-height: 1.45;
+    padding: 7px 10px; border-radius: 7px; max-width: 260px;
+  }
+  #tip b { font-weight: 650; }
+
+  footer { margin-top: 30px; font-size: 12.5px; color: var(--muted); display: flex; gap: 18px; flex-wrap: wrap; }
+  @media (prefers-reduced-motion: no-preference) {
+    .tile, .panel, .v-card { transition: border-color .15s; }
+    .tile:hover, .panel:hover { border-color: var(--axis); }
+  }
+</style>
+
+<div class="wrap">
+  <header>
+    <svg class="mark" viewBox="0 0 100 100" aria-hidden="true">
+      <polygon points="30,7 70,7 93,30 93,70 70,93 30,93 7,70 7,30"></polygon>
+      <circle cx="50" cy="50" r="9"></circle>
+    </svg>
+    <div class="brand">
+      <h1>BoutMetrics</h1>
+      <div class="sub mono">fight lab console · mvp concept</div>
+    </div>
+    <div class="head-chips mono">
+      <span class="chip">data through <b>2026-06-27</b></span>
+      <span class="chip">engine <b>TabFM 1.0</b></span>
+      <span class="chip">features <b>595 (v2)</b></span>
+      <span class="chip">snapshot <b>2026-07-05</b></span>
+    </div>
+  </header>
+
+  <div class="verdict">
+    <div class="v-card good">
+      <span class="v-dot"></span>
+      <div><h3>Model: best to date</h3>
+      <p>TabFM (zero-training, in-context) beats the 5-model stacking ensemble on every metric — Brier 0.2220 vs 0.2267 on the 554-fight temporal holdout.</p></div>
+    </div>
+    <div class="v-card crit">
+      <span class="v-dot"></span>
+      <div><h3>Moneyline edge: none — closed 2026-07-04</h3>
+      <p>Market Brier 0.197 vs model 0.227 on 332 odds-matched fights. Optimal blend weight on the model: 0%. Value-bet ROI −19%. Public stats are fully priced.</p></div>
+    </div>
+    <div class="v-card crit">
+      <span class="v-dot"></span>
+      <div><h3>Method props: none — closed 2026-07-05</h3>
+      <p>6-class TabFM vs 472 fights with real 6-way method odds: market Brier 0.737 vs 0.786, blend weight ~0, ROI −19% to −50%. The method market's 22.8% vig is a 5× wider moat than the moneyline's.</p></div>
+    </div>
+  </div>
+
+  <div class="tiles">
+    <div class="tile"><div class="lbl">Fights</div><div class="val">8,758</div><div class="note">+133 this refresh</div></div>
+    <div class="tile"><div class="lbl">Fighters</div><div class="val">4,552</div><div class="note">+97 this refresh</div></div>
+    <div class="tile"><div class="lbl">Events</div><div class="val">779</div><div class="note">15 added Mar–Jun</div></div>
+    <div class="tile"><div class="lbl">Model accuracy</div><div class="val">63.7%</div><div class="note ok">holdout, n=554</div></div>
+    <div class="tile"><div class="lbl">Model Brier</div><div class="val">.2220</div><div class="note ok">best ever on this data</div></div>
+    <div class="tile"><div class="lbl">Market Brier</div><div class="val">.1969</div><div class="note bad">sharper than us</div></div>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <h2>Calibration — does 60% mean 60%?</h2>
+      <div class="desc">TabFM predicted probability vs actual win rate, deciles of the holdout. The diagonal is perfect calibration.</div>
+      <div id="cal"></div>
+    </div>
+    <div class="panel">
+      <h2>Accuracy by model confidence</h2>
+      <div class="desc">Pick accuracy rises cleanly with stated confidence — the probabilities are honest. Hairline = coin flip.</div>
+      <div id="conf"></div>
+    </div>
+    <div class="panel">
+      <h2>Monthly hit rate on the holdout</h2>
+      <div class="desc">Share of fights called correctly, Feb 2025 – Mar 2026. Months with fewer than 10 fights omitted.</div>
+      <div id="monthly"></div>
+    </div>
+    <div class="panel">
+      <h2>Sharpness — model vs the market</h2>
+      <div class="desc">Brier score on the same 332 odds-matched fights; lower is sharper. The gap is the whole story.</div>
+      <div id="sharp"></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="panel" style="grid-column: 1 / -1;">
+      <h2>How divisions end — method mix since 2020</h2>
+      <div class="desc">Every fight since Jan 2020 by weight class. Heavyweight and Light Heavyweight finish; the women's divisions go the distance.</div>
+      <div class="legend">
+        <span class="k"><span class="sw" style="background:var(--s1)"></span>KO / TKO</span>
+        <span class="k"><span class="sw" style="background:var(--s2)"></span>Submission</span>
+        <span class="k"><span class="sw" style="background:var(--s3)"></span>Decision</span>
+      </div>
+      <div id="divs"></div>
+    </div>
+  </div>
+
+  <div class="section-head">
+    <h2>The props gauntlet</h2>
+    <span class="tag mono">last open door · closed 2026-07-05</span>
+    <span class="rule"></span>
+  </div>
+  <p class="lede">
+    Moneylines were priced too efficiently to beat. Method-of-victory props are the softer market — so we
+    trained TabFM as a 6-class model (winner × KO / submission / decision) and tested 472 fights against real
+    6-way method odds. The market won again, and this time the reason is structural, not just informational.
+  </p>
+  <div class="tiles" style="margin-top:12px;">
+    <div class="tile"><div class="lbl">Method-market vig</div><div class="val">22.8%</div><div class="note bad">5× the moneyline</div></div>
+    <div class="tile"><div class="lbl">Sharpness (Brier)</div><div class="val">.737</div><div class="note">market · model .786</div></div>
+    <div class="tile"><div class="lbl">Optimal blend weight</div><div class="val">0%</div><div class="note bad">model adds nothing</div></div>
+    <div class="tile"><div class="lbl">Historical “edges” retested</div><div class="val">0 / 5</div><div class="note bad">survived real prices</div></div>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <h2>The vig moat</h2>
+      <div class="desc">Book margin baked into each market — you must out-predict the price by this much before a dollar is yours. Method odds are single-source; even best-priced method markets hold far more than moneylines.</div>
+      <div id="vig"></div>
+    </div>
+    <div class="panel">
+      <h2>Adding the model makes it worse — in both markets</h2>
+      <div class="desc">Brier of a market + model blend, indexed to the pure-market baseline (1.00). Every mix above 0% model weight rises. There is no information to add.</div>
+      <div class="legend">
+        <span class="k"><span class="sw" style="background:var(--s1)"></span>Moneyline market</span>
+        <span class="k"><span class="sw" style="background:var(--s3)"></span>Method-props market</span>
+      </div>
+      <div id="blend"></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="panel" style="grid-column:1 / -1;">
+      <h2>Every historical “edge,” retested on real prices</h2>
+      <div class="desc">The old profitable angles were scored against implied rates, never real odds. Betting each one blindly on the actual 6-way market, 2020–2024 — all negative. (A model-picked decision bucket showed +4.4%, but at t = 0.33 that is variance, not signal.)</div>
+      <div id="blanket"></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <h2>Glicko-2 all-time top 12</h2>
+      <div class="desc">Peak-adjusted ratings from 8,758 fights, KO/sub weighted, inactivity-decayed.</div>
+      <table id="glicko"><thead><tr><th>#</th><th>Fighter</th><th class="num">Rating</th><th style="width:32%"></th></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="panel">
+      <h2>Latest events in the database</h2>
+      <div class="desc">Freshness check — scraper is current through the most recent completed card.</div>
+      <table id="events"><thead><tr><th>Event</th><th>Date</th><th>Location</th><th class="num">Fights</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+
+  <footer>
+    <span>Sources: UFCStats scrape (anti-bot patched) · 21-book odds table · TabFM holdout predictions</span>
+    <span>Roadmap: wire to live DB → weekly auto-refresh → prop odds feed</span>
+  </footer>
+</div>
+
+<div id="tip"></div>
+
+<script>
+const D = {
+  calibration: [[0.257,0.143,14],[0.355,0.341,44],[0.454,0.389,90],[0.551,0.497,163],[0.646,0.680,169],[0.740,0.788,66],[0.832,0.750,8]],
+  conf: [["50–55%",0.496,129],["55–60%",0.581,124],["60–65%",0.670,115],["65–75%",0.735,151],["75%+",0.743,35]],
+  monthly: [["2025-02",0.644,45],["2025-03",0.603,58],["2025-04",0.692,39],["2025-05",0.636,44],["2025-06",0.681,47],["2025-07",0.526,38],["2025-08",0.604,48],["2025-09",0.667,36],["2025-10",0.627,51],["2025-11",0.680,50],["2025-12",0.609,23],["2026-01",0.714,21],["2026-02",0.615,39],["2026-03",0.583,12]],
+  sharp: [["Consensus close (21 books)",0.1969],["Pinnacle close",0.2110],["TabFM (ours)",0.2270]],
+  divs: [["Lightweight",149,73,193],["Middleweight",148,74,162],["Featherweight",120,61,199],["Welterweight",126,64,186],["Bantamweight",98,58,207],["Heavyweight",101,28,103],["Light Heavyweight",103,33,84],["Flyweight",51,46,109],["Women's Strawweight",33,39,129],["Women's Flyweight",34,37,123],["Women's Bantamweight",18,22,77]],
+  glicko: [["Jon Jones",3108],["Islam Makhachev",3073],["Francis Ngannou",2944],["Ilia Topuria",2928],["Khabib Nurmagomedov",2899],["Georges St-Pierre",2872],["Khamzat Chimaev",2795],["Alex Pereira",2732],["Max Holloway",2698],["Petr Yan",2654],["Shavkat Rakhmonov",2651],["Merab Dvalishvili",2641]],
+  events: [["UFC Fight Night: Fiziev vs. Torres","2026-06-27","Baku, Azerbaijan",13],["UFC Fight Night: Kape vs. Horiguchi","2026-06-20","Las Vegas, NV",12],["UFC Freedom 250","2026-06-14","Washington, DC",7],["UFC Fight Night: Muhammad vs. Bonfim","2026-06-06","Las Vegas, NV",12],["UFC Fight Night: Song vs. Figueiredo","2026-05-30","Macau, China",13],["UFC Fight Night: Allen vs. Costa","2026-05-16","Las Vegas, NV",13]],
+};
+
+Object.assign(D, {
+  vig: [["Moneyline (2-way)", 5.1, "s1-deep"], ["Method props (6-way)", 22.8, "s1"]],
+  blend: {
+    w:  [0, 0.05, 0.10, 0.20, 0.30, 0.50, 1.00],
+    ml: [1.000, 1.00102, 1.00254, 1.00813, 1.01625, 1.04165, 1.15287],
+    mp: [1.000, 1.00000, 1.00014, 1.00176, 1.00475, 1.01492, 1.06565],
+  },
+  blanket: [
+    ["Flyweight decision", -11.1, 216],
+    ["Women's decision", -13.0, 578],
+    ["Any KO / TKO (all)", -27.2, 3536],
+    ["Heavyweight KO", -29.8, 264],
+    ["Any submission (all)", -38.4, 3536],
+  ],
+});
+
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const tip = document.getElementById('tip');
+function showTip(e, html) {
+  tip.innerHTML = html; tip.style.display = 'block';
+  const w = tip.offsetWidth, x = Math.min(e.clientX + 14, innerWidth - w - 8);
+  tip.style.left = x + 'px'; tip.style.top = (e.clientY + 14) + 'px';
+}
+function hideTip() { tip.style.display = 'none'; }
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent) {
+  const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+function svgRoot(sel, w, h) {
+  const s = el('svg', { viewBox: `0 0 ${w} ${h}`, role: 'img' });
+  document.querySelector(sel).appendChild(s);
+  return s;
+}
+const F = '12px Consolas, ui-monospace, monospace';
+
+/* ---------- calibration scatter+line ---------- */
+(function () {
+  const W = 560, H = 330, L = 46, R = 16, T = 12, B = 34;
+  const s = svgRoot('#cal', W, H);
+  const x = v => L + v * (W - L - R), y = v => T + (1 - v) * (H - T - B);
+  for (let g = 0; g <= 1; g += 0.25) {
+    el('line', { x1: L, x2: W - R, y1: y(g), y2: y(g), stroke: 'var(--grid)', 'stroke-width': 1 }, s);
+    el('text', { x: L - 8, y: y(g) + 4, 'text-anchor': 'end', fill: 'var(--muted)', style: `font:${F}` }, s).textContent = Math.round(g * 100) + '%';
+    el('text', { x: x(g), y: H - B + 18, 'text-anchor': 'middle', fill: 'var(--muted)', style: `font:${F}` }, s).textContent = Math.round(g * 100) + '%';
+  }
+  el('line', { x1: x(0), y1: y(0), x2: x(1), y2: y(1), stroke: 'var(--axis)', 'stroke-width': 1, 'stroke-dasharray': '1 0' }, s);
+  el('text', { x: x(0.5) + 90, y: y(0.5) - 62, fill: 'var(--muted)', style: `font:${F}`, 'text-anchor': 'middle', transform: `rotate(-31 ${x(0.5) + 90} ${y(0.5) - 62})` }, s).textContent = 'perfect calibration';
+  const pts = D.calibration.map(d => [x(d[0]), y(d[1])]);
+  el('path', { d: 'M' + pts.map(p => p.join(',')).join('L'), fill: 'none', stroke: 'var(--s1)', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, s);
+  D.calibration.forEach((d, i) => {
+    el('circle', { cx: pts[i][0], cy: pts[i][1], r: 6, fill: 'var(--s1)', stroke: 'var(--surface)', 'stroke-width': 2 }, s);
+    const hit = el('circle', { cx: pts[i][0], cy: pts[i][1], r: 14, fill: 'transparent' }, s);
+    hit.addEventListener('mousemove', e => showTip(e, `predicted <b>${(d[0]*100).toFixed(0)}%</b> → won <b>${(d[1]*100).toFixed(0)}%</b><br>${d[2]} fights in decile`));
+    hit.addEventListener('mouseleave', hideTip);
+  });
+  el('text', { x: L, y: H - 4, fill: 'var(--muted)', style: `font:${F}` }, s).textContent = 'predicted win probability →';
+})();
+
+/* ---------- confidence columns ---------- */
+(function () {
+  const W = 560, H = 330, L = 46, R = 16, T = 16, B = 40;
+  const s = svgRoot('#conf', W, H);
+  const n = D.conf.length, slot = (W - L - R) / n, bw = Math.min(24, slot * 0.5);
+  const y = v => T + (1 - v / 0.8) * (H - T - B);
+  for (let g = 0; g <= 0.8; g += 0.2) {
+    el('line', { x1: L, x2: W - R, y1: y(g), y2: y(g), stroke: 'var(--grid)', 'stroke-width': 1 }, s);
+    el('text', { x: L - 8, y: y(g) + 4, 'text-anchor': 'end', fill: 'var(--muted)', style: `font:${F}` }, s).textContent = Math.round(g * 100) + '%';
+  }
+  el('line', { x1: L, x2: W - R, y1: y(0.5), y2: y(0.5), stroke: 'var(--axis)', 'stroke-width': 1 }, s);
+  el('text', { x: W - R, y: y(0.5) - 5, 'text-anchor': 'end', fill: 'var(--muted)', style: `font:${F}` }, s).textContent = 'coin flip';
+  D.conf.forEach((d, i) => {
+    const cx = L + slot * (i + 0.5), h = y(0) - y(d[1]);
+    el('path', { d: `M${cx - bw/2},${y(0)} v${-(h - 4)} q0,-4 4,-4 h${bw - 8} q4,0 4,4 v${h - 4} z`, fill: 'var(--s1)' }, s);
+    el('text', { x: cx, y: y(d[1]) - 7, 'text-anchor': 'middle', fill: 'var(--ink)', style: `font:600 ${F}` }, s).textContent = (d[1] * 100).toFixed(0) + '%';
+    el('text', { x: cx, y: H - B + 18, 'text-anchor': 'middle', fill: 'var(--muted)', style: `font:${F}` }, s).textContent = d[0];
+    const hit = el('rect', { x: cx - slot/2, y: T, width: slot, height: H - T - B, fill: 'transparent' }, s);
+    hit.addEventListener('mousemove', e => showTip(e, `confidence <b>${d[0]}</b><br>accuracy <b>${(d[1]*100).toFixed(1)}%</b> · ${d[2]} fights`));
+    hit.addEventListener('mouseleave', hideTip);
+  });
+})();
+
+/* ---------- monthly line ---------- */
+(function () {
+  const W = 560, H = 330, L = 46, R = 40, T = 16, B = 40;
+  const s = svgRoot('#monthly', W, H);
+  const n = D.monthly.length;
+  const x = i => L + i * (W - L - R) / (n - 1), y = v => T + (1 - (v - 0.4) / 0.4) * (H - T - B);
+  for (let g = 0.4; g <= 0.8; g += 0.1) {
+    el('line', { x1: L, x2: W - R, y1: y(g), y2: y(g), stroke: 'var(--grid)', 'stroke-width': 1 }, s);
+    el('text', { x: L - 8, y: y(g) + 4, 'text-anchor': 'end', fill: 'var(--muted)', style: `font:${F}` }, s).textContent = Math.round(g * 100) + '%';
+  }
+  el('line', { x1: L, x2: W - R, y1: y(0.5), y2: y(0.5), stroke: 'var(--axis)', 'stroke-width': 1 }, s);
+  const pts = D.monthly.map((d, i) => [x(i), y(d[1])]);
+  el('path', { d: 'M' + pts.map(p => p.join(',')).join('L') + `L${x(n-1)},${y(0.4)}L${x(0)},${y(0.4)}Z`, fill: 'var(--s1-wash)' }, s);
+  el('path', { d: 'M' + pts.map(p => p.join(',')).join('L'), fill: 'none', stroke: 'var(--s1)', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, s);
+  el('circle', { cx: pts[n-1][0], cy: pts[n-1][1], r: 5, fill: 'var(--s1)', stroke: 'var(--surface)', 'stroke-width': 2 }, s);
+  el('text', { x: pts[n-1][0] + 8, y: pts[n-1][1] + 4, fill: 'var(--ink)', style: `font:600 ${F}` }, s).textContent = (D.monthly[n-1][1]*100).toFixed(0) + '%';
+  D.monthly.forEach((d, i) => {
+    if (i % 3 === 0) el('text', { x: x(i), y: H - B + 18, 'text-anchor': 'middle', fill: 'var(--muted)', style: `font:${F}` }, s).textContent = d[0].slice(2).replace('-', '/');
+    const hit = el('rect', { x: x(i) - (W-L-R)/(n-1)/2, y: T, width: (W-L-R)/(n-1), height: H - T - B, fill: 'transparent' }, s);
+    hit.addEventListener('mousemove', e => showTip(e, `<b>${d[0]}</b><br>hit rate <b>${(d[1]*100).toFixed(1)}%</b> · ${d[2]} fights`));
+    hit.addEventListener('mouseleave', hideTip);
+  });
+})();
+
+/* ---------- sharpness horizontal bars ---------- */
+(function () {
+  const W = 560, H = 330, L = 14, R = 70, T = 30, B = 34, rowH = (H - T - B) / 3;
+  const s = svgRoot('#sharp', W, H);
+  const xmax = 0.24, x = v => L + v / xmax * (W - L - R);
+  for (let g = 0; g <= 0.24; g += 0.06) {
+    el('line', { x1: x(g), x2: x(g), y1: T, y2: H - B, stroke: 'var(--grid)', 'stroke-width': 1 }, s);
+    el('text', { x: x(g), y: H - B + 18, 'text-anchor': 'middle', fill: 'var(--muted)', style: `font:${F}` }, s).textContent = g.toFixed(2);
+  }
+  D.sharp.forEach((d, i) => {
+    const cy = T + rowH * (i + 0.5), bw = 22, isUs = d[0].includes('ours');
+    el('text', { x: L, y: cy - bw/2 - 6, fill: 'var(--ink-2)', style: `font:${F}` }, s).textContent = d[0];
+    el('path', { d: `M${x(0)},${cy - bw/2} h${x(d[1]) - x(0) - 4} q4,0 4,4 v${bw - 8} q0,4 -4,4 h${-(x(d[1]) - x(0) - 4)} z`, fill: isUs ? 'var(--s1)' : 'var(--s1-deep)' }, s);
+    el('text', { x: x(d[1]) + 8, y: cy + 4, fill: 'var(--ink)', style: `font:600 ${F}` }, s).textContent = d[1].toFixed(4);
+    const hit = el('rect', { x: L, y: cy - rowH/2, width: W - L - R, height: rowH, fill: 'transparent' }, s);
+    hit.addEventListener('mousemove', e => showTip(e, `<b>${d[0]}</b><br>Brier ${d[1].toFixed(4)} on 332 matched fights${isUs ? '<br>gap to market: +0.0301' : ''}`));
+    hit.addEventListener('mouseleave', hideTip);
+  });
+  el('text', { x: L, y: 16, fill: 'var(--muted)', style: `font:${F}` }, s).textContent = 'Brier score → (lower is sharper)';
+})();
+
+/* ---------- divisions stacked bars ---------- */
+(function () {
+  const rows = D.divs, W = 1120, rowH = 34, L = 168, R = 116, T = 6;
+  const H = T + rows.length * rowH + 26;
+  const s = svgRoot('#divs', W, H);
+  const max = Math.max(...rows.map(r => r[1] + r[2] + r[3]));
+  const x = v => L + v / max * (W - L - R);
+  const cols = ['var(--s1)', 'var(--s2)', 'var(--s3)'], names = ['KO/TKO', 'Submission', 'Decision'];
+  rows.forEach((r, i) => {
+    const cy = T + rowH * i + rowH / 2, bw = 22, total = r[1] + r[2] + r[3];
+    el('text', { x: L - 10, y: cy + 4, 'text-anchor': 'end', fill: 'var(--ink-2)', style: `font:${F}` }, s).textContent = r[0];
+    let acc = 0;
+    [r[1], r[2], r[3]].forEach((v, j) => {
+      const x0 = x(acc) + (j > 0 ? 1 : 0), x1 = x(acc + v) - (j < 2 ? 1 : 0);
+      const wpx = Math.max(0, x1 - x0);
+      const rEnd = j === 2 ? `q4,0 4,4 v${bw - 8} q0,4 -4,4` : `v${bw}`;
+      el('path', { d: `M${x0},${cy - bw/2} h${Math.max(0, wpx - (j === 2 ? 4 : 0))} ${rEnd} h${-Math.max(0, wpx - (j === 2 ? 4 : 0))} z`, fill: cols[j] }, s);
+      const pct = v / total * 100;
+      if (wpx > 34) el('text', { x: (x0 + x1) / 2, y: cy + 4, 'text-anchor': 'middle', fill: j === 2 ? '#3d3006' : '#ffffff', style: `font:600 11px Consolas,monospace` }, s).textContent = pct.toFixed(0) + '%';
+      const hit = el('rect', { x: x0, y: cy - rowH/2, width: wpx, height: rowH, fill: 'transparent' }, s);
+      hit.addEventListener('mousemove', e => showTip(e, `<b>${r[0]}</b> — ${names[j]}<br>${v} of ${total} fights (${pct.toFixed(1)}%)`));
+      hit.addEventListener('mouseleave', hideTip);
+      acc += v;
+    });
+    el('text', { x: x(total) + 10, y: cy + 4, fill: 'var(--muted)', style: `font:${F}` }, s).textContent = total + ' fights';
+  });
+})();
+
+/* ---------- vig moat (horizontal bars) ---------- */
+(function () {
+  const W = 560, H = 200, L = 14, R = 60, T = 26, B = 30, rows = D.vig.length;
+  const s = svgRoot('#vig', W, H);
+  const rowH = (H - T - B) / rows, xmax = 25, x = v => L + v / xmax * (W - L - R);
+  for (let g = 0; g <= 25; g += 5) {
+    el('line', { x1: x(g), x2: x(g), y1: T, y2: H - B, stroke: 'var(--grid)', 'stroke-width': 1 }, s);
+    el('text', { x: x(g), y: H - B + 18, 'text-anchor': 'middle', fill: 'var(--muted)', style: `font:${F}` }, s).textContent = g + '%';
+  }
+  D.vig.forEach((d, i) => {
+    const cy = T + rowH * (i + 0.5), bw = 24;
+    el('text', { x: L, y: cy - bw/2 - 7, fill: 'var(--ink-2)', style: `font:${F}` }, s).textContent = d[0];
+    el('path', { d: `M${x(0)},${cy - bw/2} h${x(d[1]) - x(0) - 4} q4,0 4,4 v${bw - 8} q0,4 -4,4 h${-(x(d[1]) - x(0) - 4)} z`, fill: `var(--${d[2]})` }, s);
+    el('text', { x: x(d[1]) + 8, y: cy + 4, fill: 'var(--ink)', style: `font:600 ${F}` }, s).textContent = d[1].toFixed(1) + '%';
+    const hit = el('rect', { x: L, y: cy - rowH/2, width: W - L - R, height: rowH, fill: 'transparent' }, s);
+    hit.addEventListener('mousemove', e => showTip(e, `<b>${d[0]}</b><br>book holds <b>${d[1].toFixed(1)}%</b> of every dollar`));
+    hit.addEventListener('mouseleave', hideTip);
+  });
+  el('text', { x: L, y: 15, fill: 'var(--muted)', style: `font:${F}` }, s).textContent = 'book margin → (must beat before profit)';
+})();
+
+/* ---------- blend sweep (two indexed lines) ---------- */
+(function () {
+  const W = 560, H = 330, L = 52, R = 78, T = 16, B = 40;
+  const s = svgRoot('#blend', W, H);
+  const x = w => L + w * (W - L - R), y = v => T + (1 - (v - 1.0) / 0.16) * (H - T - B);
+  for (let g = 1.0; g <= 1.15 + 1e-9; g += 0.05) {
+    el('line', { x1: L, x2: W - R, y1: y(g), y2: y(g), stroke: 'var(--grid)', 'stroke-width': 1 }, s);
+    el('text', { x: L - 8, y: y(g) + 4, 'text-anchor': 'end', fill: 'var(--muted)', style: `font:${F}` }, s).textContent = g.toFixed(2);
+  }
+  [0, 0.25, 0.5, 0.75, 1.0].forEach(w => el('text', { x: x(w), y: H - B + 18, 'text-anchor': 'middle', fill: 'var(--muted)', style: `font:${F}` }, s).textContent = Math.round(w * 100) + '%');
+  [['ml', 'var(--s1)', 'Moneyline'], ['mp', 'var(--s3)', 'Method']].forEach(([k, c, name]) => {
+    const pts = D.blend.w.map((w, i) => [x(w), y(D.blend[k][i])]);
+    el('path', { d: 'M' + pts.map(p => p.join(',')).join('L'), fill: 'none', stroke: c, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, s);
+    const last = pts[pts.length - 1];
+    el('circle', { cx: last[0], cy: last[1], r: 5, fill: c, stroke: 'var(--surface)', 'stroke-width': 2 }, s);
+    el('text', { x: last[0] + 8, y: last[1] + 4, fill: 'var(--ink-2)', style: `font:${F}` }, s).textContent = name;
+  });
+  const bx = x(0), by = y(1.0);
+  el('circle', { cx: bx, cy: by, r: 5, fill: 'var(--s1)', stroke: 'var(--surface)', 'stroke-width': 2 }, s);
+  el('text', { x: bx + 6, y: by - 8, fill: 'var(--good-text)', style: `font:600 ${F}` }, s).textContent = '0% = best';
+  D.blend.w.forEach((w, i) => {
+    const hit = el('rect', { x: x(w) - 12, y: T, width: 24, height: H - T - B, fill: 'transparent' }, s);
+    hit.addEventListener('mousemove', e => showTip(e, `at <b>${Math.round(w*100)}%</b> model weight:<br>moneyline ×${D.blend.ml[i].toFixed(3)} · method ×${D.blend.mp[i].toFixed(3)}<br>of the pure-market Brier`));
+    hit.addEventListener('mouseleave', hideTip);
+  });
+  el('text', { x: (L + W - R) / 2, y: H - 3, 'text-anchor': 'middle', fill: 'var(--muted)', style: `font:${F}` }, s).textContent = 'share of the blend that is model →';
+})();
+
+/* ---------- blanket rules (loss bars) ---------- */
+(function () {
+  const rows = D.blanket, W = 1120, rowH = 44, L = 214, R = 96, T = 8, B = 30;
+  const H = T + rows.length * rowH + B;
+  const s = svgRoot('#blanket', W, H);
+  const xmax = 42, x = v => L + v / xmax * (W - L - R);
+  for (let g = 0; g <= 40; g += 10) {
+    el('line', { x1: x(g), x2: x(g), y1: T, y2: H - B, stroke: 'var(--grid)', 'stroke-width': 1 }, s);
+    el('text', { x: x(g), y: H - B + 18, 'text-anchor': 'middle', fill: 'var(--muted)', style: `font:${F}` }, s).textContent = g === 0 ? '0%' : '−' + g + '%';
+  }
+  rows.forEach((r, i) => {
+    const cy = T + rowH * i + rowH / 2, bw = 22, mag = Math.abs(r[1]);
+    el('text', { x: L - 12, y: cy + 4, 'text-anchor': 'end', fill: 'var(--ink-2)', style: `font:${F}` }, s).textContent = r[0];
+    el('path', { d: `M${x(0)},${cy - bw/2} h${x(mag) - x(0) - 4} q4,0 4,4 v${bw - 8} q0,4 -4,4 h${-(x(mag) - x(0) - 4)} z`, fill: 'var(--crit)' }, s);
+    el('text', { x: x(mag) + 8, y: cy + 4, fill: 'var(--ink)', style: `font:600 ${F}` }, s).textContent = r[1].toFixed(1) + '%';
+    el('text', { x: x(mag) + 8, y: cy + 17, fill: 'var(--muted)', style: `font:11px Consolas,monospace` }, s).textContent = r[2].toLocaleString() + ' bets';
+    const hit = el('rect', { x: L, y: cy - rowH/2, width: W - L - R, height: rowH, fill: 'transparent' }, s);
+    hit.addEventListener('mousemove', e => showTip(e, `<b>${r[0]}</b><br>ROI <b>${r[1].toFixed(1)}%</b> over ${r[2].toLocaleString()} bets, real 6-way odds`));
+    hit.addEventListener('mouseleave', hideTip);
+  });
+  el('text', { x: L, y: T + 2, fill: 'var(--muted)', style: `font:${F}` }, s).textContent = 'realized ROI on real prices (all negative) →';
+})();
+
+/* ---------- tables ---------- */
+(function () {
+  const tb = document.querySelector('#glicko tbody');
+  const max = D.glicko[0][1], min = 2500;
+  D.glicko.forEach((g, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td class="num" style="color:var(--muted)">${i + 1}</td><td>${g[0]}</td>` +
+      `<td class="num" style="font-weight:600">${g[1].toLocaleString()}</td>` +
+      `<td><div class="meter"><i style="width:${((g[1] - min) / (max - min) * 100).toFixed(1)}%"></i></div></td>`;
+    tb.appendChild(tr);
+  });
+  const eb = document.querySelector('#events tbody');
+  D.events.forEach(ev => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${ev[0]}</td><td class="num" style="white-space:nowrap">${ev[1]}</td><td style="color:var(--ink-2)">${ev[2]}</td><td class="num">${ev[3]}</td>`;
+    eb.appendChild(tr);
+  });
+})();
+</script>
