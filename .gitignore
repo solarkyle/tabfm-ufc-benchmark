@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv*/
+venv/
+# TabFM weights — non-commercial license, not redistributed here (~13 GB)
+tabfm/
+*.safetensors
+# raw private data (feature matrix + odds table) — bring your own
+ufc_training_data.csv
+UFC_betting_odds.csv

@@ -1,0 +1,11 @@
+# reproduce_results.py needs only these:
+pandas
+numpy
+
+# tabfm_benchmark.py additionally needs (bring the ~6GB weights separately):
+#   tabfm            # https://huggingface.co/google/tabfm-1.0.0-pytorch
+#   torch==2.11.0+cu128   # CUDA build; default pip pulls CPU-only on sm_120 GPUs
+#   safetensors
+#   scikit-learn
+#   xgboost           # only for the stacking baseline
+#   lightgbm          # only for the stacking baseline
