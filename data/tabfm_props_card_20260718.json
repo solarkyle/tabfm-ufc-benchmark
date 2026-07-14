@@ -1,0 +1,226 @@
+{
+  "card": "UFC Fight Night: Du Plessis vs Usman 2026-07-18",
+  "note": "duration predicted per-fighter-row; average the two rows of a fight for the fight-level estimate",
+  "skipped": [
+    {
+      "fight": "Tommy McMillen vs Alberto Montes",
+      "fighter": "Tommy McMillen",
+      "matched": "Tommy McMillen",
+      "opp_matched": "Alberto Montes",
+      "n_prior": 0,
+      "skipped": "insufficient history"
+    },
+    {
+      "fight": "Tommy McMillen vs Alberto Montes",
+      "fighter": "Alberto Montes",
+      "matched": "Alberto Montes",
+      "opp_matched": "Tommy McMillen",
+      "n_prior": 0,
+      "skipped": "insufficient history"
+    },
+    {
+      "fight": "Jean-Paul Lebosnoyani vs Seokhyeon Ko",
+      "fighter": "Jean-Paul Lebosnoyani",
+      "matched": "Jean-Paul Lebosnoyani",
+      "opp_matched": "Seokhyeon Ko",
+      "n_prior": 0,
+      "skipped": "insufficient history"
+    },
+    {
+      "fight": "Levi Rodrigues Jr. vs Felipe Franco",
+      "fighter": "Levi Rodrigues Jr.",
+      "matched": null,
+      "opp_matched": "Felipe Franco",
+      "n_prior": 0,
+      "skipped": "insufficient history"
+    },
+    {
+      "fight": "Levi Rodrigues Jr. vs Felipe Franco",
+      "fighter": "Felipe Franco",
+      "matched": "Felipe Franco",
+      "opp_matched": null,
+      "n_prior": 0,
+      "skipped": "insufficient history"
+    },
+    {
+      "fight": "RJ Harris vs Alvin Hines",
+      "fighter": "RJ Harris",
+      "matched": null,
+      "opp_matched": "Alvin Hines",
+      "n_prior": 0,
+      "skipped": "insufficient history"
+    },
+    {
+      "fight": "RJ Harris vs Alvin Hines",
+      "fighter": "Alvin Hines",
+      "matched": "Alvin Hines",
+      "opp_matched": null,
+      "n_prior": 0,
+      "skipped": "insufficient history"
+    },
+    {
+      "fight": "Anna Melisano vs Dione Barbosa",
+      "fighter": "Anna Melisano",
+      "matched": null,
+      "opp_matched": "Dione Barbosa",
+      "n_prior": 0,
+      "skipped": "insufficient history"
+    }
+  ],
+  "projections": [
+    {
+      "fight": "Dricus Du Plessis vs Kamaru Usman",
+      "fighter": "Dricus Du Plessis",
+      "matched": "Dricus Du Plessis",
+      "opp_matched": "Kamaru Usman",
+      "n_prior": 10,
+      "sig_rate_pm": 4.28,
+      "pred_duration_min": 19.4,
+      "pred_sig_total": 83.0,
+      "pred_takedowns": 0.64
+    },
+    {
+      "fight": "Dricus Du Plessis vs Kamaru Usman",
+      "fighter": "Kamaru Usman",
+      "matched": "Kamaru Usman",
+      "opp_matched": "Dricus Du Plessis",
+      "n_prior": 19,
+      "sig_rate_pm": 3.42,
+      "pred_duration_min": 19.4,
+      "pred_sig_total": 66.4,
+      "pred_takedowns": 1.69
+    },
+    {
+      "fight": "Jared Cannonier vs Christian Leroy Duncan",
+      "fighter": "Jared Cannonier",
+      "matched": "Jared Cannonier",
+      "opp_matched": "Christian Leroy Duncan",
+      "n_prior": 20,
+      "sig_rate_pm": 2.79,
+      "pred_duration_min": 11.3,
+      "pred_sig_total": 31.5,
+      "pred_takedowns": 0.87
+    },
+    {
+      "fight": "Jared Cannonier vs Christian Leroy Duncan",
+      "fighter": "Christian Leroy Duncan",
+      "matched": "Christian Leroy Duncan",
+      "opp_matched": "Jared Cannonier",
+      "n_prior": 9,
+      "sig_rate_pm": 5.23,
+      "pred_duration_min": 11.3,
+      "pred_sig_total": 59.1,
+      "pred_takedowns": 0.55
+    },
+    {
+      "fight": "Chase Hooper vs Mitch Ramirez",
+      "fighter": "Chase Hooper",
+      "matched": "Chase Hooper",
+      "opp_matched": "Mitch Ramirez",
+      "n_prior": 13,
+      "sig_rate_pm": 4.61,
+      "pred_duration_min": 9.2,
+      "pred_sig_total": 42.4,
+      "pred_takedowns": 2.58
+    },
+    {
+      "fight": "Chase Hooper vs Mitch Ramirez",
+      "fighter": "Mitch Ramirez",
+      "matched": "Mitch Ramirez",
+      "opp_matched": "Chase Hooper",
+      "n_prior": 2,
+      "sig_rate_pm": 2.76,
+      "pred_duration_min": 9.2,
+      "pred_sig_total": 25.4,
+      "pred_takedowns": 0.39
+    },
+    {
+      "fight": "Tabatha Ricci vs Fatima Kline",
+      "fighter": "Tabatha Ricci",
+      "matched": "Tabatha Ricci",
+      "opp_matched": "Fatima Kline",
+      "n_prior": 11,
+      "sig_rate_pm": 3.22,
+      "pred_duration_min": 12.5,
+      "pred_sig_total": 40.3,
+      "pred_takedowns": 1.6
+    },
+    {
+      "fight": "Tabatha Ricci vs Fatima Kline",
+      "fighter": "Fatima Kline",
+      "matched": "Fatima Kline",
+      "opp_matched": "Tabatha Ricci",
+      "n_prior": 4,
+      "sig_rate_pm": 5.15,
+      "pred_duration_min": 12.5,
+      "pred_sig_total": 64.6,
+      "pred_takedowns": 1.13
+    },
+    {
+      "fight": "Austin Bashi vs Jose Delgado",
+      "fighter": "Austin Bashi",
+      "matched": "Austin Bashi",
+      "opp_matched": "Jose Delgado",
+      "n_prior": 2,
+      "sig_rate_pm": 2.51,
+      "pred_duration_min": 9.8,
+      "pred_sig_total": 24.5,
+      "pred_takedowns": 2.57
+    },
+    {
+      "fight": "Austin Bashi vs Jose Delgado",
+      "fighter": "Jose Delgado",
+      "matched": "Jose Delgado",
+      "opp_matched": "Austin Bashi",
+      "n_prior": 4,
+      "sig_rate_pm": 3.37,
+      "pred_duration_min": 9.8,
+      "pred_sig_total": 33.1,
+      "pred_takedowns": 0.56
+    },
+    {
+      "fight": "Jean-Paul Lebosnoyani vs Seokhyeon Ko",
+      "fighter": "Seokhyeon Ko",
+      "matched": "Seokhyeon Ko",
+      "opp_matched": "Jean-Paul Lebosnoyani",
+      "n_prior": 2,
+      "sig_rate_pm": 8.77,
+      "pred_duration_min": 9.8,
+      "pred_sig_total": 85.8,
+      "pred_takedowns": 2.56
+    },
+    {
+      "fight": "Alden Coria vs Stewart Nicoll",
+      "fighter": "Alden Coria",
+      "matched": "Alden Coria",
+      "opp_matched": "Stewart Nicoll",
+      "n_prior": 2,
+      "sig_rate_pm": 4.78,
+      "pred_duration_min": 11.8,
+      "pred_sig_total": 56.3,
+      "pred_takedowns": 0.85
+    },
+    {
+      "fight": "Alden Coria vs Stewart Nicoll",
+      "fighter": "Stewart Nicoll",
+      "matched": "Stewart Nicoll",
+      "opp_matched": "Alden Coria",
+      "n_prior": 3,
+      "sig_rate_pm": 3.14,
+      "pred_duration_min": 11.8,
+      "pred_sig_total": 36.9,
+      "pred_takedowns": 2.56
+    },
+    {
+      "fight": "Anna Melisano vs Dione Barbosa",
+      "fighter": "Dione Barbosa",
+      "matched": "Dione Barbosa",
+      "opp_matched": null,
+      "n_prior": 5,
+      "sig_rate_pm": 9.02,
+      "pred_duration_min": 10.5,
+      "pred_sig_total": 94.5,
+      "pred_takedowns": 1.67
+    }
+  ]
+}

@@ -177,6 +177,21 @@ Three honest readings:
 Reproduce: `src/tabfm_props_regression.py` (needs the public scrape CSVs and TabFM regression
 weights; predictions it produced are committed at `data/tabfm_props_test_preds.csv`).
 
+### A falsifiable forward test
+
+The same run produced projections for a card that had not happened yet: **UFC Fight Night:
+Du Plessis vs Usman (2026-07-18)**. They are committed here (generated 2026-07-12, pushed
+before the event) precisely so they can be scored against reality afterward — a small
+prospective test, the same discipline as the chronological splits above. These are model
+projections of fight statistics, not betting advice; no odds are attached, and Results 2-3
+explain why attaching odds would be a losing idea.
+
+![card projections](results/card_projections_20260718.png)
+
+Raw values (including per-fighter strike rates and the 8 fighters skipped for insufficient
+history): `data/tabfm_props_card_20260718.json`. After the event, scoring these against the
+official stats will be Result 4's out-of-sample epilogue.
+
 ## Why this is a useful result, not a failure
 
 Because TabFM needs no tuning, this removes the usual escape hatch ("maybe my model just wasn't

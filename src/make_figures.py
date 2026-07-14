@@ -161,4 +161,74 @@ fig.tight_layout()
 fig.savefig(os.path.join(OUT, "props_scatter.png"), dpi=160)
 plt.close(fig)
 
-print(f"wrote 3 figures to {OUT}  (scatter: MAE {mae:.2f}, r {r:.3f})")
+# ------------------------------------------------------------------
+# Figure 4: forward projections for UFC Fight Night Du Plessis vs Usman
+# (2026-07-18) - posted before the event, scoreable after it
+# ------------------------------------------------------------------
+import json
+
+with open(os.path.join(ROOT, "data", "tabfm_props_card_20260718.json"), encoding="utf-8") as f:
+    card = json.load(f)
+
+AQUA = "#1baf7a"  # categorical slot 2 (sub-3:1 on light surface: direct labels required, present)
+
+bouts = {}
+for row in card["projections"]:
+    bouts.setdefault(row["fight"], []).append(row)
+bouts = {k: v for k, v in bouts.items() if len(v) == 2}
+names = list(bouts.keys())
+n = len(names)
+
+fig, (ax, ax2) = plt.subplots(1, 2, figsize=(11.5, 0.62 * n + 2.2),
+                              gridspec_kw={"width_ratios": [2.4, 1.0]})
+fig.suptitle(f"Forward projections: {card['card']}",
+             fontsize=13, fontweight="bold", x=0.02, ha="left")
+fig.text(0.02, 0.915, "generated 2026-07-12, committed before the event; per-fighter "
+         "significant strikes and takedowns, fight-level projected length",
+         fontsize=9.5, color=INK2)
+
+ys = np.arange(n)[::-1]
+maxv = max(max(r["pred_sig_total"] for r in v) for v in bouts.values())
+for y, fight in zip(ys, names):
+    a, b = bouts[fight]
+    dur = (a["pred_duration_min"] + b["pred_duration_min"]) / 2
+    ax.barh(y, -a["pred_sig_total"], color=BLUE, height=0.52, zorder=3)
+    ax.barh(y, b["pred_sig_total"], color=AQUA, height=0.52, zorder=3)
+    ax.text(-a["pred_sig_total"] - 2, y, f"{a['fighter']}  {a['pred_sig_total']:.0f}",
+            ha="right", va="center", fontsize=9.5, color=INK)
+    ax.text(b["pred_sig_total"] + 2, y, f"{b['pred_sig_total']:.0f}  {b['fighter']}",
+            ha="left", va="center", fontsize=9.5, color=INK)
+    ax.text(0, y + 0.38, f"proj. length {dur:.1f} min", ha="center", va="bottom",
+            fontsize=8, color=INK2)
+ax.axvline(0, color=AXIS, linewidth=1)
+ax.set_xlim(-maxv * 1.75, maxv * 1.75)
+ax.set_ylim(-0.7, n - 0.05)
+ax.set_yticks([])
+ax.set_xticks([])
+ax.set_title("projected significant strikes", loc="left", fontsize=11, color=INK2)
+for side in ("top", "right", "left", "bottom"):
+    ax.spines[side].set_visible(False)
+
+for y, fight in zip(ys, names):
+    a, b = bouts[fight]
+    ax2.plot([a["pred_takedowns"], b["pred_takedowns"]], [y, y],
+             color=GRID, linewidth=1.6, zorder=2)
+    ax2.scatter([a["pred_takedowns"]], [y], s=52, color=BLUE, zorder=3)
+    ax2.scatter([b["pred_takedowns"]], [y], s=52, color=AQUA, zorder=3)
+ax2.set_ylim(-0.7, n - 0.05)
+ax2.set_yticks([])
+ax2.set_title("projected takedowns", loc="left", fontsize=11, color=INK2)
+ax2.set_xlabel("takedowns landed", fontsize=9.5)
+handles = [plt.Line2D([], [], marker="o", linestyle="", color=BLUE, markersize=7,
+                      label="left-named fighter"),
+           plt.Line2D([], [], marker="o", linestyle="", color=AQUA, markersize=7,
+                      label="right-named fighter")]
+ax2.legend(handles=handles, loc="lower right", fontsize=8, frameon=False,
+           borderaxespad=0.1, handletextpad=0.2)
+style(ax2, grid_axis="x")
+
+fig.tight_layout(rect=(0, 0, 1, 0.88))
+fig.savefig(os.path.join(OUT, "card_projections_20260718.png"), dpi=160)
+plt.close(fig)
+
+print(f"wrote 4 figures to {OUT}  (scatter: MAE {mae:.2f}, r {r:.3f}; card bouts: {n})")
