@@ -5,7 +5,7 @@ tabular foundation model that predicts via in-context learning with **zero train
 UFC fight prediction, then testing whether it produces a betting edge against real closing
 lines.
 
-**Three findings, and the model is only the first one:**
+**Four findings, and the model is only the first one:**
 
 1. **TabFM beats a tuned, 5-model stacking ensemble** on the same data, out of the box, with no
    hyperparameter search and no calibration step.
@@ -15,13 +15,20 @@ lines.
 3. **The props market — the "softer" one — is closed too.** Method-of-victory props carry a
    **22.8% vig** (5× the moneyline). The market out-predicts the model there as well, and every
    historical "edge" turns negative once tested against real prices.
+4. **As a pure regressor, TabFM shows real skill** — strike-volume error 34% below a naive
+   baseline and 54% below the project's old bespoke model — which sharpens the moral: *model
+   capability and market edge are different quantities.* The skill is real; the edge still
+   isn't.
 
-Reproduce both headline results in a few seconds, no model weights or private data required:
+![capability vs edge](results/capability_vs_edge.png)
+
+Reproduce the headline results in a few seconds, no model weights or private data required:
 
 ```bash
 pip install pandas numpy
 python src/reproduce_results.py   # Result 2: moneyline
 python src/reproduce_props.py     # Result 3: method props
+python src/make_figures.py        # regenerate all README figures (needs matplotlib)
 ```
 
 There's also a **[data-science dashboard](dashboard/index.html)** (`dashboard/index.html`) — a
@@ -131,6 +138,45 @@ landing, not signal.
 
 All five negative. The edges were in-sample artifacts.
 
+## Result 4 — TabFM as a props regressor: real skill, still nothing bettable
+
+The first three results use TabFM as a classifier. The newest run (2026-07-12) uses its
+**regression head** on continuous fight-prop targets: per-minute significant-strike rate,
+takedowns, and fight duration — the ingredients of strike-total and over/under props. Train:
+9,000 fighter-rows; test: **726 fighter-rows, strictly chronological (all fights since
+2025-07-01)**.
+
+| target | TabFM MAE | naive MAE | old bespoke model |
+|---|---|---|---|
+| Sig-strike rate (per min) | **1.98** | 2.32 | — |
+| Sig-strike totals (composed: rate × predicted duration) | **26.6** | 40.3 | 58.2 |
+| Sig-strike totals (oracle duration) | **17.9** | 21.5 | — |
+| Takedowns | 1.14 | **1.09** | — |
+| Fight duration (seconds) | **295** | 309 | — |
+
+![props MAE](results/props_mae.png)
+
+Three honest readings:
+
+- **The skill is real.** A 34% strike-volume error reduction over naive (54% over the old
+  model) on a chronological test is the largest baseline gap in this repo. The oracle-vs-composed
+  rows decompose the error: about a third of the deployable error comes from predicting *duration*,
+  not striking.
+- **It is far from oracular.** Predicted-vs-actual correlation is r = 0.36 — the model narrows
+  the error, it does not call fights:
+
+  ![scatter](results/props_scatter.png)
+
+- **Skill against a naive baseline is not a market edge.** On a synthetic 2.5/3.5-round
+  over/under line the model's lean is right 66.9% of the time vs 65.0% for the naive lean —
+  a +1.9pp sliver, measured against *no real prices*. Takedowns don't beat naive at all. Given
+  Results 2–3 (a sharper market plus 5–22% vig), the prior that this sliver survives real
+  over/under odds is poor. Nothing here changes the repo's verdict; it only makes it more
+  precise about *why* the verdict holds: the model is good, and the market is better.
+
+Reproduce: `src/tabfm_props_regression.py` (needs the public scrape CSVs and TabFM regression
+weights; predictions it produced are committed at `data/tabfm_props_test_preds.csv`).
+
 ## Why this is a useful result, not a failure
 
 Because TabFM needs no tuning, this removes the usual escape hatch ("maybe my model just wasn't
@@ -139,8 +185,10 @@ know is already priced into both markets, plus information they have and the fea
 (injuries, camp reports, sharp order flow). MMA markets are among the *softer* major markets — if
 the edge isn't here, across moneylines *and* props, it isn't in public fight data.
 
-The only market left genuinely untested is **round totals** (over/under), for which no odds exist
-in the data used here — but on the same prop sheet that holds 22.8%, the prior is not encouraging.
+The only market left genuinely untested against real prices is **round totals** (over/under).
+Result 4 now supplies the model half of that test (a duration regressor with a +1.9pp lean over
+naive), but no O/U odds exist in the data used here — and on the same prop sheet that holds
+22.8%, the prior is not encouraging.
 Caveats: the method odds are single-source and single-snapshot (no line shopping, not certified
 closers), and in-fight *live* betting — plausibly the last real MMA edge — was never in scope.
 
